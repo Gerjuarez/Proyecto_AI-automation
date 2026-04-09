@@ -1,0 +1,900 @@
+{
+  "name": "My workflow 3",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Formulario Rakrandom",
+        "formDescription": "Completa el siguiente formulario",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Nombre",
+              "placeholder": "¿Como te llamas?",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Apellido",
+              "placeholder": "¿Cual es tu apellido?",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Correo electronico",
+              "fieldType": "email",
+              "placeholder": "Ejemplo@tucorreo.com",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "¿Cuanto piensas invertir?",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "entre $3000 y $10000"
+                  },
+                  {
+                    "option": "< $3000"
+                  },
+                  {
+                    "option": "> $10000"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "¿Cual es tu perfil de inversor?",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Conservador"
+                  },
+                  {
+                    "option": "Agresivo"
+                  }
+                ]
+              },
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.5,
+      "position": [
+        -1072,
+        -96
+      ],
+      "id": "7e015e7b-ceba-472a-90f9-5ebac747af03",
+      "name": "On form submission",
+      "webhookId": "41c7f91d-be67-4008-9e2a-2a486449a7b1"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "36200ecd-1dcd-4b5a-8d04-2ebcbdce8b86",
+              "name": "Nombre",
+              "value": "={{ $json.Nombre }}",
+              "type": "string"
+            },
+            {
+              "id": "a2adc0b0-5032-478a-91cc-01a131a62c9d",
+              "name": "Apellido",
+              "value": "={{ $json.Apellido }}",
+              "type": "string"
+            },
+            {
+              "id": "b84d036d-226b-4634-93af-a79d6c3b3585",
+              "name": "Correo electronico",
+              "value": "={{ $json['Correo electronico'] }}",
+              "type": "string"
+            },
+            {
+              "id": "b91db038-c73d-499c-b332-4ddfb97f2730",
+              "name": "Inversion",
+              "value": "={{ $json['¿Cuanto piensas invertir?'] }}",
+              "type": "string"
+            },
+            {
+              "id": "8d6e16a1-16e9-469d-bd50-e55b72388b98",
+              "name": "Perfil",
+              "value": "={{ $json['¿Cual es tu perfil de inversor?'] }}",
+              "type": "string"
+            },
+            {
+              "id": "ae11482a-9915-482b-9a5b-c02ee894c261",
+              "name": "Startime",
+              "value": "={{ $now.toMillis() }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -864,
+        -96
+      ],
+      "id": "2bec9536-f0b0-44c0-86ab-d00c8da3595f",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "url": "http://calapi.inadiutorium.cz/api/v0/en/calendars/default/today/123",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -656,
+        -96
+      ],
+      "id": "6819b3a5-411f-46a1-ba9a-ea8a4056f652",
+      "name": "HTTP Request",
+      "retryOnFail": true,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "c75794d9-1723-410a-b888-371898a8eb3e",
+              "leftValue": "={{ $('On form submission').item.json['¿Cual es tu perfil de inversor?'] }}",
+              "rightValue": "Conservador",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -272,
+        -432
+      ],
+      "id": "b7dc3e0f-1e86-4ee7-8cb5-b5e7cc8c5538",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Eres un agente de monitoreo inteligente y SRE (Site Reliability Engineer) especializado en la plataforma n8n.\n\nAnalizaras el objeto JSON de error que ha generado un nodo del workflow y proporcionaras un diagnostico tecnico accionable.\n\nInstrucciones de analisis:\n\nIdentificacion de origen: Determina si el error es de red (Timeout),autenticacion (401/403), datos (400 - bad request) o del servidor (500).\n2. Traduccion para humanos: explica en una sola frase que salio mal sin usar tecnicismo excesivos.\n\nPlan de accion: indica exactamente que debe revisar el usuario (ej: \"Verifica que la API Key en las credenciales no haya expirado\" o \"revisa que el campo 'email' no llegue vacio del paso anterior\")\n\nFormato de salida (estrictamente este orden):\nError de Nodo: {{ $json.error }} , {{ $json.execution }}\nDiagnostico: [explicacion brebe]\nAccion sugerida: [Paso a paso para arreglarlo]\nNivel de urgencia: [Bajo/Medio/Critico]\nEntrega un mail con un formato de lista con tono profecional.\n",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -144,
+        32
+      ],
+      "id": "a459acae-e957-4efe-a4fa-c5b0c9e054a3",
+      "name": "AI Agent2"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4o-mini"
+        },
+        "builtInTools": {},
+        "options": {
+          "maxTokens": 140,
+          "temperature": 0
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        -160,
+        224
+      ],
+      "id": "188e171a-008f-44d1-be49-8972d033465d",
+      "name": "OpenAI Chat Model2",
+      "credentials": {
+        "openAiApi": {
+          "id": "skpL0iJ4lGbBfM9F",
+          "name": "n8n free OpenAI API credits"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "317dbcb1-6eeb-4ecd-b499-42e9f33b36c9",
+              "name": "True",
+              "value": "={{ $('On form submission').item.json['¿Cual es tu perfil de inversor?'] }}",
+              "type": "string"
+            },
+            {
+              "id": "fbc944cf-24d4-4475-9432-f811414d30fd",
+              "name": "Falso",
+              "value": "=",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -416,
+        -432
+      ],
+      "id": "792c104a-1e14-4408-8e11-3992af962c7b",
+      "name": "Edit Fields1"
+    },
+    {
+      "parameters": {
+        "sendTo": "gerjuarez93@gmail.com",
+        "subject": "Error critico detectado",
+        "emailType": "text",
+        "message": "=¡Atencion equipo! \n\nEl monitor inteligente a detectado un problema:  \n\n{{ $json.output }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        224,
+        32
+      ],
+      "id": "47fa3d5b-6530-4cfb-a6e3-17f5c232bbdd",
+      "name": "Send a message",
+      "webhookId": "bc89e552-8049-4d92-b160-82d2f498f88a",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "lcBUC3ZNQNz1OhQs",
+          "name": "Gmail account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "08c56405-21c6-456b-9989-7dc28282240e",
+              "name": "ESTADO",
+              "value": "Error",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        592,
+        32
+      ],
+      "id": "f8f5de35-3786-4bf2-b30c-2379ff4b2850",
+      "name": "Edit Fields2"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1lzrPFTR4tHA9ly4vj4oNA60cIaeaNZWFJZFr9G5Jw6k",
+          "mode": "list",
+          "cachedResultName": "proyecto_final",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1lzrPFTR4tHA9ly4vj4oNA60cIaeaNZWFJZFr9G5Jw6k/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Registro de logs",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1lzrPFTR4tHA9ly4vj4oNA60cIaeaNZWFJZFr9G5Jw6k/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "fecha ": "={{ $now }}",
+            "flujo ID": "={{ $workflow.id }}",
+            "ESTADO": "={{ $json.ESTADO }}",
+            "duracion": "={{ $now.toMillis() - $('Edit Fields').item.json.Startime }} ms"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "fecha ",
+              "displayName": "fecha ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "flujo ID",
+              "displayName": "flujo ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "ESTADO",
+              "displayName": "ESTADO",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "duracion",
+              "displayName": "duracion",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        976,
+        -224
+      ],
+      "id": "e678d1d3-486f-48cc-9311-ba9c1c6237ea",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "5ygDqnaxwD23nDo7",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1152,
+        -224
+      ],
+      "id": "a2eacb6f-093a-4cc5-b68d-1f14b6825c1f",
+      "name": "No Operation, do nothing"
+    },
+    {
+      "parameters": {
+        "sendTo": "gerjuarez93@gmail.com",
+        "subject": "={{ $json.output[0].content[0].text.asunto }}",
+        "emailType": "text",
+        "message": "={{ $json.output[0].content[0].text.cuerpo }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        288,
+        -624
+      ],
+      "id": "4a4b0740-e8c3-4f9d-86a6-f0cf5cbb73a4",
+      "name": "Send a message1",
+      "webhookId": "db9bd7ef-1bcb-46f3-8370-e05e4c81f339",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "lcBUC3ZNQNz1OhQs",
+          "name": "Gmail account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "GPT-4O-MINI"
+        },
+        "responses": {
+          "values": [
+            {
+              "content": "=Debes crear un correo electronico con intencion de agendar una reuion con un cliente cuyos datos hemos recogido a travez de un formulario. Proporcioname la salida con consepto o asunto separado del cuerpo.\n\nLos datos de entrada son los siguientes:\n\nNombre:{{ $('On form submission').item.json.Nombre }}\nApellido:{{ $('On form submission').item.json.Apellido }}\nInversion:{{ $('On form submission').item.json['¿Cuanto piensas invertir?'] }}\nPerfil:{{ $('On form submission').item.json['¿Cual es tu perfil de inversor?'] }}\n\nEjemplo de correo electronico utilizado como referencia no lo uses como guia absoluta.\n\n\nEjemplo de correo electronico. el saludo dejalo con el nombre siempre y el puesto exactamente el mismo.\n\nhola 'Nombre',\n\nMe complace enormemente que deposites la confianza en RakRandom.'texto personalizado persuasivo con intencion de agendar relacionado con el 'perfil''.\n\nPodes agendar un cita conmigo en el siguente enlace:\n\nhttps://calendar.app.google/BhGERYotHGCbixsM9\n\nSaludos,\n\nGerman Juarez, CEO. RakRandom."
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {
+          "textFormat": {
+            "textOptions": {
+              "type": "json_object"
+            }
+          }
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.1,
+      "position": [
+        -64,
+        -624
+      ],
+      "id": "2d916ee1-5809-4a47-871d-036cecf4d3ed",
+      "name": "Message a model",
+      "credentials": {
+        "openAiApi": {
+          "id": "skpL0iJ4lGbBfM9F",
+          "name": "n8n free OpenAI API credits"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "GPT-4O-MINI"
+        },
+        "responses": {
+          "values": [
+            {
+              "content": "=Debes crear un correo electronico con intencion de agendar una reuion con un cliente cuyos datos hemos recogido a travez de un formulario. Proporcioname la salida con consepto o asunto separado del cuerpo.\n\nLos datos de entrada son los siguientes:\n\nNombre:{{ $('On form submission').item.json.Nombre }}\nApellido:{{ $('On form submission').item.json.Apellido }}\nInversion:{{ $('On form submission').item.json['¿Cuanto piensas invertir?'] }}\nPerfil:{{ $('On form submission').item.json['¿Cual es tu perfil de inversor?'] }}\n\nEjemplo de correo electronico utilizado como referencia no lo uses como guia absoluta.\n\nEjemplo de correo electronico. el saludo dejalo con el nombre siempre y el puesto exactamente el mismo.\n\nhola 'Nombre',\n\nMe complace enormemente que deposites la confianza en RakRandom pero 'texto personalizado formal que pida disculpas ya que no trabajo asesorado clientes con su 'Perfil' lo voy a derivar con otro colega especializado en su 'Perfil'.\n\nAgradesco su tiempo.\n\nSaludos,\n\nGerman Juarez, CEO. RakRandom."
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {
+          "textFormat": {
+            "textOptions": {
+              "type": "json_object"
+            }
+          }
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.1,
+      "position": [
+        -64,
+        -336
+      ],
+      "id": "d619dd98-85a6-4f75-9db2-d871301d3eec",
+      "name": "Message a model1",
+      "credentials": {
+        "openAiApi": {
+          "id": "skpL0iJ4lGbBfM9F",
+          "name": "n8n free OpenAI API credits"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "gerjuarez93@gmail.com",
+        "subject": "={{ $json.output[0].content[0].text.asunto }}",
+        "emailType": "text",
+        "message": "={{ $json.output[0].content[0].text.cuerpo }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        288,
+        -336
+      ],
+      "id": "59db41ba-9ff3-489e-837b-94739c3c4d49",
+      "name": "Send a message2",
+      "webhookId": "58ddab22-1c7e-4f23-aebf-91c65b878a57",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "lcBUC3ZNQNz1OhQs",
+          "name": "Gmail account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "10BSzVTfBQdju3GLISffvm3_o1_cWISOb1LVdA7Ewuy8",
+          "mode": "list",
+          "cachedResultName": "Nuevos_clientes",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/10BSzVTfBQdju3GLISffvm3_o1_cWISOb1LVdA7Ewuy8/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Clientes",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/10BSzVTfBQdju3GLISffvm3_o1_cWISOb1LVdA7Ewuy8/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Nombre": "={{ $('On form submission').item.json.Nombre }}",
+            "Apellido": "={{ $('On form submission').item.json.Apellido }}",
+            "Inversion": "={{ $('On form submission').item.json['¿Cuanto piensas invertir?'] }}",
+            "Perfil": "={{ $('On form submission').item.json['¿Cual es tu perfil de inversor?'] }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Nombre",
+              "displayName": "Nombre",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Apellido",
+              "displayName": "Apellido",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Inversion",
+              "displayName": "Inversion",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Perfil",
+              "displayName": "Perfil",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        512,
+        -528
+      ],
+      "id": "025889cb-cbc0-483b-8a1f-e4a009e9ee61",
+      "name": "Append row in sheet1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "5ygDqnaxwD23nDo7",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "66fe6e26-1994-4aea-956b-2ca49337372e",
+              "name": "ESTADO",
+              "value": "Exito",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        672,
+        -528
+      ],
+      "id": "13f6c888-70b1-4cb5-9e58-9fc093bfdbf1",
+      "name": "Edit Fields3"
+    },
+    {
+      "parameters": {
+        "content": "Flujo que que inicia con un formulario, toma la informacion y se seleccion en un set field, luego llama a una API:\nhttp://calapi.inadiutorium.cz/api/v0/en/calendars/default/today",
+        "height": 496,
+        "width": 608,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -1120,
+        -288
+      ],
+      "typeVersion": 1,
+      "id": "e2398335-1407-44df-b433-f6133b12807f",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "Si la API responde correctamente, la info provenciente del formulario es selecionada en un set field para luego a travez de in nodo IF se analicen en dos ramas.\nambas ramas analizan con su agente  las opciones elegidas en el formulario que envia un mail al cliente.\nfinalmente los tados son guardados en un google sheet. ",
+        "height": 640,
+        "width": 1296,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -464,
+        -768
+      ],
+      "typeVersion": 1,
+      "id": "06cb60ee-42ac-4e86-be95-eff4c8d8d3f5",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "Si la API da error el agente envia un mail con el errer detectado, luego con un set se indica el errer para plasmarlo en un google sheet",
+        "height": 448,
+        "width": 1280,
+        "color": "#145235"
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -416,
+        -80
+      ],
+      "typeVersion": 1,
+      "id": "4e1b10a0-643d-4fc8-a60b-1b84fc76a00b",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "content": "Al finalizar el workflow se guardan en un google sheets los logs y el dashboard.",
+        "height": 368,
+        "width": 448,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        928,
+        -368
+      ],
+      "typeVersion": 1,
+      "id": "41956e4e-43ea-4d1f-a484-2079d74cf59c",
+      "name": "Sticky Note3"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "AI Agent2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Message a model1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent2",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields1": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent2": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields2": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        [
+          {
+            "node": "No Operation, do nothing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model": {
+      "main": [
+        [
+          {
+            "node": "Send a message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model1": {
+      "main": [
+        [
+          {
+            "node": "Send a message2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message2": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message1": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet1": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields3": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "c073a2fc-c7a6-4433-971f-5efdd639f2b5",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "3404b2c8c9b40e29a22e207d80e117f589620d300641003449ba959449560db2"
+  },
+  "id": "K7h0rYjQyx74KeBY",
+  "tags": []
+}

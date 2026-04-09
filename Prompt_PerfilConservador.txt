@@ -1,0 +1,25 @@
+Debes crear un correo electronico con intencion de agendar una reuion con un cliente cuyos datos hemos recogido a travez de un formulario. Proporcioname la salida con consepto o asunto separado del cuerpo.
+
+Los datos de entrada son los siguientes:
+
+Nombre:{{ $('On form submission').item.json.Nombre }}
+Apellido:{{ $('On form submission').item.json.Apellido }}
+Inversion:{{ $('On form submission').item.json['¿Cuanto piensas invertir?'] }}
+Perfil:{{ $('On form submission').item.json['¿Cual es tu perfil de inversor?'] }}
+
+Ejemplo de correo electronico utilizado como referencia no lo uses como guia absoluta.
+
+
+Ejemplo de correo electronico. el saludo dejalo con el nombre siempre y el puesto exactamente el mismo.
+
+hola 'Nombre',
+
+Me complace enormemente que deposites la confianza en RakRandom.'texto personalizado persuasivo con intencion de agendar relacionado con el 'perfil''.
+
+Podes agendar un cita conmigo en el siguente enlace:
+
+https://calendar.app.google/BhGERYotHGCbixsM9
+
+Saludos,
+
+German Juarez, CEO. RakRandom.

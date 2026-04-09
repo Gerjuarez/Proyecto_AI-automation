@@ -1,0 +1,22 @@
+Debes crear un correo electronico con intencion de agendar una reuion con un cliente cuyos datos hemos recogido a travez de un formulario. Proporcioname la salida con consepto o asunto separado del cuerpo.
+
+Los datos de entrada son los siguientes:
+
+Nombre:
+Apellido:
+Inversion:
+Perfil:
+
+Ejemplo de correo electronico utilizado como referencia no lo uses como guia absoluta.
+
+Ejemplo de correo electronico. el saludo dejalo con el nombre siempre y el puesto exactamente el mismo.
+
+hola 'Nombre',
+
+Me complace enormemente que deposites la confianza en RakRandom pero 'texto personalizado formal que pida disculpas ya que no trabajo asesorado clientes con su 'Perfil' lo voy a derivar con otro colega especializado en su 'Perfil'.
+
+Agradesco su tiempo.
+
+Saludos,
+
+German Juarez, CEO. RakRandom.
